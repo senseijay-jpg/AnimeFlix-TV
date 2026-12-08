@@ -267,6 +267,42 @@
       .x-foot-brand img { width: 48px; aspect-ratio: 4 / 5; object-fit: cover; object-position: 51% 50%; flex: none; }
       .x-foot-brand .x-wordmark { font-size: 18px; }
 
+
+      /* Rooftop chase: fighters dash across and slash the logo in */
+      .x-hero { overflow: hidden; }
+      .x-chase { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+      .x-chase img { position: absolute; bottom: 8%; height: clamp(150px, 30vw, 320px); width: auto; left: 0; transform: translateX(-120%); opacity: 0; filter: drop-shadow(0 0 14px rgb(34 230 255 / 0.45)); will-change: transform; }
+      .x-chase .x-f-m { bottom: 14%; filter: drop-shadow(0 0 14px rgb(255 62 165 / 0.5)); }
+      .x-hero.is-playing .x-f-c { animation: x-dash 1.5s cubic-bezier(0.45, 0.05, 0.35, 1) 0.9s both; }
+      .x-hero.is-playing .x-f-m { animation: x-dash 1.5s cubic-bezier(0.45, 0.05, 0.35, 1) 1.15s both; }
+      @keyframes x-dash {
+        0% { transform: translateX(-120%) translateY(0); opacity: 1; }
+        30% { transform: translateX(20vw) translateY(-18px); }
+        55% { transform: translateX(50vw) translateY(-40px); }
+        100% { transform: translateX(110vw) translateY(-10px); opacity: 1; }
+      }
+      .x-hero-logo-wrap { position: relative; display: inline-block; width: clamp(64px, 9vw, 96px); height: clamp(64px, 9vw, 96px); margin-bottom: 10px; }
+      .x-hero-logo { width: 100%; height: 100%; border-radius: 16px; box-shadow: 0 0 28px rgb(34 230 255 / 0.35), 0 0 40px rgb(255 62 165 / 0.25); }
+      .x-hero.is-playing .x-hero-logo { animation: x-logo-in 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 1.45s both; }
+      @keyframes x-logo-in {
+        0% { opacity: 0; transform: scale(0.3) rotate(-14deg); filter: brightness(3); }
+        60% { opacity: 1; filter: brightness(1.8); }
+        100% { opacity: 1; transform: scale(1) rotate(0); filter: brightness(1); }
+      }
+      .x-swoosh { position: absolute; left: 50%; top: 50%; width: 260%; height: 4px; border-radius: 4px; opacity: 0; transform-origin: center; pointer-events: none; }
+      .x-swoosh--c { background: linear-gradient(90deg, transparent, var(--x-cyan), #fff, transparent); box-shadow: 0 0 16px var(--x-cyan); transform: translate(-50%, -50%) rotate(-32deg) scaleX(0); }
+      .x-swoosh--m { background: linear-gradient(90deg, transparent, var(--x-magenta), #fff, transparent); box-shadow: 0 0 16px var(--x-magenta); transform: translate(-50%, -50%) rotate(32deg) scaleX(0); }
+      .x-hero.is-playing .x-swoosh--c { animation: x-swoosh-c 0.5s ease-out 1.3s both; }
+      .x-hero.is-playing .x-swoosh--m { animation: x-swoosh-m 0.5s ease-out 1.5s both; }
+      @keyframes x-swoosh-c { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(-32deg) scaleX(0); } 50% { opacity: 1; transform: translate(-50%, -50%) rotate(-32deg) scaleX(1); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-32deg) scaleX(1.1); } }
+      @keyframes x-swoosh-m { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(32deg) scaleX(0); } 50% { opacity: 1; transform: translate(-50%, -50%) rotate(32deg) scaleX(1); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(32deg) scaleX(1.1); } }
+      .x-replay { position: absolute; right: 14px; bottom: 14px; z-index: 4; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgb(34 230 255 / 0.5); background: rgb(10 13 26 / 0.7); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+      .x-replay:hover { box-shadow: 0 0 18px rgb(255 62 165 / 0.45); }
+      @media (prefers-reduced-motion: reduce) {
+        .x-chase, .x-swoosh, .x-replay { display: none; }
+        .x-hero.is-playing .x-hero-logo { animation: none; }
+      }
+
       /* Page-load slash intro */
       .x-intro { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
       .x-intro__a, .x-intro__b { position: absolute; inset: -2px; background: var(--x-navy); animation: x-split-a 560ms cubic-bezier(0.7, 0, 0.2, 1) 280ms forwards; }
@@ -304,7 +340,13 @@
       <main class="main">
         <section class="hero x-hero">
           <img class="hero__img" src="animeflix_hero.png" alt="Two anime fighters swinging neon cyan and magenta blades on a rooftop above a night city" />
+          <div class="x-chase" aria-hidden="true">
+            <img class="x-f-c" src="fighter_cyan.png" alt="" />
+            <img class="x-f-m" src="fighter_magenta.png" alt="" />
+          </div>
+          <button class="x-replay" type="button" id="replay-chase">▶ Replay</button>
           <div class="hero__copy">
+            <span class="x-hero-logo-wrap"><img class="x-hero-logo" src="animeflix_logo.png" alt="AnimeflixTV crossed-katana logo" /><span class="x-swoosh x-swoosh--c"></span><span class="x-swoosh x-swoosh--m"></span></span>
             <p class="hero__eyebrow">For Sensei Jay · Zimbabwe</p>
             <h1 class="x-wordmark">Animeflix<span>TV</span></h1>
             <p class="hero__sub">Free, legal movies, anime, cartoons and African films in one place. Nothing needs an account, and nothing is pirated.</p>
@@ -585,6 +627,16 @@
       (function () {
         var intro = document.getElementById("intro");
         if (intro) setTimeout(function () { intro.remove(); }, 950);
+      })();
+    </script>
+    <script>
+      (function () {
+        var hero = document.querySelector(".x-hero");
+        var btn = document.getElementById("replay-chase");
+        if (!hero) return;
+        function play() { hero.classList.remove("is-playing"); void hero.offsetWidth; hero.classList.add("is-playing"); }
+        play();
+        if (btn) btn.addEventListener("click", function () { play(); });
       })();
     </script>
   </body>
