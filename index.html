@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AnimeflixTV</title>
+    <meta name="theme-color" content="#0a0d1a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap"
+    />
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      .x-filter { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+      .x-filter__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .x-filter__chip {
+        min-height: var(--tap);
+        padding: 0 16px;
+        border: 1px solid var(--stroke-primary);
+        border-radius: var(--r-pill);
+        background: var(--fill-primary-on);
+        color: var(--text-primary);
+        font: var(--type-label);
+        cursor: pointer;
+        transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+      }
+      .x-filter__chip[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
+      .x-filter__search {
+        width: 100%;
+        max-width: 420px;
+        min-height: var(--tap);
+        padding: 0 16px;
+        border: 1px solid var(--stroke-primary);
+        border-radius: var(--r-pill);
+        background: var(--fill-primary-on);
+        color: var(--text-primary);
+        font: var(--type-body);
+      }
+      .x-filter__search::placeholder { color: var(--text-secondary); }
+      .x-filter__count { font: var(--type-small); color: var(--text-secondary); }
+      .cards > .x-source { display: flex; flex-direction: column; gap: 10px; }
+      .x-source h3 { margin-bottom: 0; }
+      .x-source__desc { color: var(--text-secondary); font: var(--type-body); }
+      .x-source__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+      .x-source .links { margin-top: auto; padding-top: 6px; }
+      .x-player { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-l); overflow: hidden; background: var(--fill-tertiary); }
+      .x-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .x-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 14px 0 6px; }
+      .x-now__label { font: var(--type-small); color: var(--text-secondary); }
+      .x-now__name { font: var(--type-heading); color: var(--text-primary); }
+      .x-now .link { font: var(--type-small); }
+      .x-player-note { margin-bottom: 24px; }
+      .x-groups { display: flex; flex-direction: column; gap: 20px; margin-top: 16px; }
+      .x-group h3 { font: var(--type-label); color: var(--text-secondary); margin-bottom: 10px; }
+      .x-group__list { display: flex; flex-wrap: wrap; gap: 8px; }
+      .x-channel {
+        min-height: var(--tap);
+        padding: 0 16px;
+        border: 1px solid var(--stroke-primary);
+        border-radius: var(--r-s);
+        background: var(--fill-tertiary);
+        color: var(--text-primary);
+        font: var(--type-label);
+        cursor: pointer;
+        transition: background var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+      }
+      .x-channel[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
+      .x-empty { padding: 22px 24px; border-radius: var(--r-m); border: 1.5px dashed var(--stroke-primary); color: var(--text-secondary); font: var(--type-body); }
+    </style>
+    <style>
+      /* AnimeflixTV: always dark, neon cyan and magenta */
+      :root, :root[data-theme="light"], :root[data-theme="dark"] {
+        color-scheme: dark;
+        --x-cyan: #22e6ff;
+        --x-magenta: #ff3ea5;
+        --x-navy: #0a0d1a;
+        --x-panel: #121831;
+        --x-panel-2: #1a2142;
+        --x-glow-c: rgb(34 230 255 / 0.32);
+        --x-glow-m: rgb(255 62 165 / 0.32);
+        --fill-primary-on: #0a0d1a;
+        --fill-tertiary: #121831;
+        --fill-primary: #f2f5ff;
+        --text-primary: #f2f5ff;
+        --text-secondary: #aeb6d4;
+        --text-primary-on: #0a0d1a;
+        --text-secondary-on: #aeb6d4;
+        --fill-segment: #1a2142;
+        --stroke-primary: #1c3f56;
+        --stroke-secondary: rgb(174 182 212 / 0.13);
+        --stroke-primary-on: rgb(34 230 255 / 0.25);
+        --mat-inverse: rgb(14 19 40 / 0.84);
+        --hover-wash: rgb(255 255 255 / 0.06);
+        --hover-wash-primary-on: rgb(255 255 255 / 0.08);
+        --hero-surface: #0a0d1a;
+        --hark-shadow: 0 10px 40px rgb(0 0 0 / 0.55);
+      }
+      body {
+        background:
+          radial-gradient(900px 520px at 100% 0%, rgb(255 62 165 / 0.10), transparent 65%),
+          radial-gradient(800px 520px at 0% 35%, rgb(34 230 255 / 0.07), transparent 65%),
+          var(--x-navy);
+      }
+      :focus-visible { outline-color: var(--x-cyan); }
+      .theme-btn { display: none; }
+      .seg a[aria-current="true"] { color: var(--x-cyan); box-shadow: inset 0 -2px 0 var(--x-magenta); }
+      .head__eyebrow { color: var(--x-cyan); letter-spacing: 0.04em; text-transform: uppercase; font-size: var(--size-caption); }
+      .pill { background: var(--x-panel-2); color: #cfd6f0; }
+
+      /* Header wordmark */
+      .x-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 0 4px; }
+      .x-wordmark { font-weight: var(--weight-bold); font-style: italic; letter-spacing: -0.03em; color: var(--text-primary); text-decoration: none; }
+      .x-wordmark span {
+        color: var(--x-magenta); text-shadow: 0 0 18px rgb(255 62 165 / 0.45);
+        padding-right: 0.08em;
+      }
+      .x-brand .x-wordmark { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 28px; line-height: 1; }
+      .x-brand__tag { font: var(--type-small); color: var(--text-secondary); }
+
+      /* Hero */
+      .x-hero { border: 1px solid rgb(34 230 255 / 0.25); box-shadow: 0 0 0 1px rgb(255 62 165 / 0.12), 0 20px 60px rgb(0 0 0 / 0.6), 0 0 60px rgb(255 62 165 / 0.12); }
+      .x-hero .hero__img { object-position: 72% 50%; }
+      .x-hero::after {
+        background:
+          linear-gradient(90deg, rgb(10 13 26 / 0.94) 0%, rgb(10 13 26 / 0.78) 34%, rgb(10 13 26 / 0.2) 60%, transparent 75%),
+          linear-gradient(to top, rgb(10 13 26 / 0.6) 0%, transparent 45%);
+      }
+      .x-hero h1.x-wordmark { font-size: clamp(44px, 7.4vw, 80px); line-height: 1; text-shadow: 0 2px 24px rgb(0 0 0 / 0.6); }
+      .x-hero .hero__sub { text-shadow: 0 1px 12px rgb(0 0 0 / 0.7); }
+      .x-hero .hero__meta { color: #d6dcf2; }
+      .x-hero .hero__meta strong { color: #fff; }
+      .btn.x-neon-btn {
+        min-height: var(--tap); padding: 0 20px; border: 0; border-radius: var(--r-pill);
+        background-color: var(--x-cyan);
+        background-image: linear-gradient(90deg, var(--x-cyan), var(--x-magenta)); color: var(--x-navy);
+        font: var(--type-body-strong); box-shadow: 0 0 24px var(--x-glow-c);
+      }
+      .btn.x-neon-btn:hover { box-shadow: 0 0 32px var(--x-glow-m); }
+      @media (max-width: 899px) {
+        .x-hero .hero__img { object-position: 74% 50%; }
+        .x-hero::after { background: linear-gradient(to top, rgb(10 13 26 / 0.96) 0%, rgb(10 13 26 / 0.8) 48%, rgb(10 13 26 / 0.15) 85%); }
+        .x-hero .hero__copy { padding-top: 180px; }
+      }
+
+      /* Watch head with the samurai peeking in */
+      .x-watch-head { position: relative; }
+      .section > .x-watch-head + * { margin-top: 0; }
+      .x-samurai { display: none; }
+      @media (min-width: 900px) {
+        .x-watch-head { padding-right: 250px; }
+        .x-watch-head .head__sub { justify-self: start; text-align: left; }
+        .x-samurai {
+          display: block; position: absolute; right: 0; bottom: -34px; z-index: 0;
+          width: 250px; height: 250px; object-fit: cover; object-position: 49% 0;
+          filter: drop-shadow(0 0 18px rgb(255 62 165 / 0.35)); pointer-events: none;
+          animation: x-peek 900ms var(--ease-out) 300ms both;
+        }
+      }
+      @keyframes x-peek { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+
+      /* Player and the blade slash */
+      .x-player {
+        z-index: 1; background: #05070f;
+        border: 1px solid rgb(34 230 255 / 0.4);
+        box-shadow: 0 0 0 1px rgb(255 62 165 / 0.15), 0 0 40px rgb(34 230 255 / 0.14), 0 24px 60px rgb(0 0 0 / 0.5);
+      }
+      .x-slash { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+      .x-slash__blade {
+        position: absolute; left: 50%; top: 50%; width: 120%; height: 5px; margin: -2.5px 0 0 -60%;
+        border-radius: 5px; opacity: 0;
+        background: linear-gradient(90deg, transparent, var(--x-cyan) 18%, #fff 50%, var(--x-magenta) 82%, transparent);
+        box-shadow: 0 0 14px var(--x-cyan), 0 0 34px var(--x-magenta);
+        transform: rotate(29.4deg);
+      }
+      .x-slash__flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+      .x-player.is-slashing { animation: x-shake 360ms linear; }
+      .x-player.is-slashing .x-slash__blade { animation: x-cut 350ms cubic-bezier(0.6, 0, 0.3, 1) forwards; }
+      .x-player.is-slashing .x-slash__flash { animation: x-flash 350ms ease-out forwards; }
+      @keyframes x-cut {
+        0% { opacity: 1; clip-path: inset(-30px 100% -30px 0); }
+        55% { opacity: 1; clip-path: inset(-30px 0 -30px 0); }
+        100% { opacity: 0; clip-path: inset(-30px 0 -30px 100%); }
+      }
+      @keyframes x-flash { 0%, 40% { opacity: 0; } 52% { opacity: 0.55; } 100% { opacity: 0; } }
+      @keyframes x-shake {
+        0%, 100% { transform: none; }
+        20% { transform: translate(-3px, 2px); }
+        40% { transform: translate(3px, -2px); }
+        60% { transform: translate(-2px, -1px); }
+        80% { transform: translate(2px, 1px); }
+      }
+      .x-now__name { color: var(--x-cyan); text-shadow: 0 0 16px rgb(34 230 255 / 0.35); }
+
+      /* Chips with a slash-streak underline */
+      .x-filter__chip {
+        position: relative; overflow: hidden;
+        background: var(--x-panel); color: var(--text-primary); border-color: var(--stroke-primary);
+        transition: border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), background var(--dur-quick) var(--ease-out);
+      }
+      .x-filter__chip:hover { border-color: rgb(34 230 255 / 0.6); box-shadow: 0 0 14px rgb(34 230 255 / 0.2); }
+      .x-filter__chip::after {
+        content: ""; position: absolute; left: 16px; right: 16px; bottom: 7px; height: 3px; border-radius: 3px;
+        background: linear-gradient(90deg, var(--x-cyan), var(--x-magenta));
+        box-shadow: 0 0 8px rgb(34 230 255 / 0.6);
+        transform-origin: 0 50%; transform: skewX(-35deg) scaleX(0); opacity: 0;
+      }
+      .x-filter__chip[aria-pressed="true"] {
+        background: #0f2638; color: #fff; border-color: var(--x-cyan);
+        box-shadow: 0 0 16px rgb(34 230 255 / 0.25);
+      }
+      .x-filter__chip[aria-pressed="true"]::after { transform: skewX(-35deg) scaleX(1); opacity: 1; animation: x-streak 380ms var(--ease-out); }
+      @keyframes x-streak { 0% { transform: skewX(-35deg) scaleX(0); opacity: 0.4; } 65% { transform: skewX(-35deg) scaleX(1.06); opacity: 1; } 100% { transform: skewX(-35deg) scaleX(1); } }
+      .x-filter__search { background: var(--x-panel); border-color: var(--stroke-primary); }
+      .x-filter__search:focus { outline: none; border-color: var(--x-cyan); box-shadow: 0 0 0 3px rgb(34 230 255 / 0.2); }
+
+      /* Channel buttons and cards: glow and sheen on hover */
+      .x-channel, .cards > div {
+        position: relative;
+        background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.14) 50%, transparent 62%) no-repeat, var(--x-panel);
+        background-size: 250% 100%, auto;
+        background-position: 150% 0, 0 0;
+        transition: background-position 600ms var(--ease-out), border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-out);
+      }
+      .cards > div { border: 1px solid var(--stroke-secondary); }
+      .x-channel:hover, .cards > div:hover {
+        background-position: -50% 0, 0 0;
+        border-color: rgb(34 230 255 / 0.6);
+        box-shadow: 0 0 0 1px rgb(34 230 255 / 0.25), 0 0 22px rgb(34 230 255 / 0.22);
+      }
+      .x-channel:hover { transform: translateY(-1px); }
+      .x-channel[aria-pressed="true"] {
+        background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.14) 50%, transparent 62%) no-repeat, linear-gradient(90deg, rgb(34 230 255 / 0.22), rgb(255 62 165 / 0.26)), var(--x-panel);
+        background-size: 250% 100%, auto, auto;
+        background-position: 150% 0, 0 0, 0 0;
+        color: #fff; border-color: var(--x-magenta);
+        box-shadow: 0 0 18px rgb(255 62 165 / 0.35);
+      }
+      .x-channel[aria-pressed="true"]:hover { background-position: -50% 0, 0 0, 0 0; }
+      .x-channel.is-pulse::after {
+        content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+        border: 2px solid var(--x-cyan); box-shadow: 0 0 14px var(--x-cyan), inset 0 0 10px var(--x-magenta);
+        animation: x-pulse 520ms ease-out forwards;
+      }
+      @keyframes x-pulse { from { inset: -2px; opacity: 1; } to { inset: -14px; opacity: 0; border-radius: 22px; } }
+      .x-source .btn { border-color: #1f7f95; background: #0f2233; color: #fff; }
+      .x-source .btn:hover { box-shadow: 0 0 16px rgb(34 230 255 / 0.3); }
+
+      /* Sources head with the mascot */
+      .x-head-row { display: flex; align-items: flex-end; gap: 16px; }
+      .x-head-row .head { flex: 1; min-width: 0; }
+      .section > .x-head-row + * { margin-top: 0; }
+      .x-mascot { flex: none; width: 104px; aspect-ratio: 4 / 5; object-fit: cover; object-position: 51% 50%; margin-bottom: clamp(24px, 3vw, 36px); filter: drop-shadow(0 0 14px rgb(34 230 255 / 0.3)); }
+      @media (max-width: 599px) { .x-mascot { width: 72px; } }
+      .x-empty { display: flex; align-items: center; gap: 16px; border-color: rgb(255 62 165 / 0.45); color: var(--text-primary); font: var(--type-body-strong); }
+      .x-empty[hidden] { display: none; }
+      .x-empty img { width: 84px; aspect-ratio: 4 / 5; object-fit: cover; object-position: 51% 50%; flex: none; }
+
+      /* Footer */
+      .x-foot-brand { display: flex; align-items: center; gap: 12px; }
+      .x-foot-brand img { width: 48px; aspect-ratio: 4 / 5; object-fit: cover; object-position: 51% 50%; flex: none; }
+      .x-foot-brand .x-wordmark { font-size: 18px; }
+
+      /* Page-load slash intro */
+      .x-intro { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+      .x-intro__a, .x-intro__b { position: absolute; inset: -2px; background: var(--x-navy); animation: x-split-a 560ms cubic-bezier(0.7, 0, 0.2, 1) 280ms forwards; }
+      .x-intro__a { clip-path: polygon(0 0, 100% 0, 0 100%); }
+      .x-intro__b { clip-path: polygon(100% 0, 100% 100%, 0 100%); animation-name: x-split-b; }
+      .x-intro__line {
+        position: absolute; inset: 0;
+        background: linear-gradient(to bottom left, var(--x-cyan), #fff 50%, var(--x-magenta));
+        clip-path: polygon(100% 0, 100% 0, 100% 0, 100% 0);
+        animation: x-draw 300ms cubic-bezier(0.6, 0, 0.3, 1) forwards, x-fade 300ms ease-out 360ms forwards;
+      }
+      @keyframes x-draw { to { clip-path: polygon(calc(100% - 5px) 0, 100% 0, 5px 100%, 0 100%); } }
+      @keyframes x-fade { to { opacity: 0; } }
+      @keyframes x-split-a { to { transform: translate(-60vw, -60vh); opacity: 0.4; } }
+      @keyframes x-split-b { to { transform: translate(60vw, 60vh); opacity: 0.4; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .x-intro { display: none; }
+        .x-samurai, .x-player.is-slashing, .x-filter__chip[aria-pressed="true"]::after, .x-channel.is-pulse::after { animation: none; }
+        .x-channel.is-pulse::after { display: none; }
+        .x-slash { display: none; }
+        .x-channel, .cards > div, .x-filter__chip { transition: none; }
+        .x-channel:hover { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="x-intro" id="intro" aria-hidden="true"><span class="x-intro__a"></span><span class="x-intro__b"></span><span class="x-intro__line"></span></div>
+    <div class="page" id="top">
+      <div class="x-brand">
+        <a class="x-wordmark" href="#top" aria-label="AnimeflixTV, back to top">Animeflix<span>TV</span></a>
+        <p class="x-brand__tag">Free, legal anime, movies and cartoons in one place.</p>
+      </div>
+      <header class="nav glass" data-auto></header>
+      <main class="main">
+        <section class="hero x-hero">
+          <img class="hero__img" src="animeflix_hero.png" alt="Two anime fighters swinging neon cyan and magenta blades on a rooftop above a night city" />
+          <div class="hero__copy">
+            <p class="hero__eyebrow">For Sensei Jay · Zimbabwe</p>
+            <h1 class="x-wordmark">Animeflix<span>TV</span></h1>
+            <p class="hero__sub">Free, legal movies, anime, cartoons and African films in one place. Nothing needs an account, and nothing is pirated.</p>
+            <p class="hero__meta">20 channels in the player · 10 external sites · all official or public domain</p>
+            <p class="hero__meta"><strong>Pick a channel and watch right here.</strong> The 10 other sites open in a new tab.</p>
+            <div class="links"><a class="btn x-neon-btn" href="#watch">Watch here</a></div>
+          </div>
+        </section>
+
+        <section class="section" id="watch" data-nav="Watch here">
+          <div class="x-watch-head">
+            <div class="head">
+              <p class="head__eyebrow">Embedded player · plays on this page</p>
+              <h2>Watch here: 20 official channels in one player.</h2>
+              <p class="head__sub">Tap a channel to load its uploads below without leaving the page.</p>
+            </div>
+            <img class="x-samurai" src="animeflix_samurai.png" alt="" />
+          </div>
+
+          <div class="x-player" id="player">
+            <iframe
+              id="player-frame"
+              src="https://www.youtube-nocookie.com/embed/videoseries?list=UUzGf0DdUJVrsbcWL3e_tK1Q"
+              title="Now playing: TMS Anime"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+            <div class="x-slash" aria-hidden="true"><span class="x-slash__blade"></span><span class="x-slash__flash"></span></div>
+          </div>
+          <div class="x-now" aria-live="polite">
+            <span class="x-now__label">Now playing</span>
+            <span class="x-now__name" id="player-name">TMS Anime</span>
+            <a class="link" id="player-link" href="https://www.youtube.com/playlist?list=UUzGf0DdUJVrsbcWL3e_tK1Q" target="_blank" rel="noopener">Open on YouTube</a>
+          </div>
+          <p class="fineprint x-player-note">Plays official uploads from each channel. If a video says 'Watch on YouTube', the owner has turned off embedding, so use the link. Use the CC button for English subtitles.</p>
+
+          <div class="x-filter__chips" id="player-chips" role="group" aria-label="Channel category">
+            <button type="button" class="x-filter__chip" data-cat="all" aria-pressed="true">All</button>
+            <button type="button" class="x-filter__chip" data-cat="anime" aria-pressed="false">Anime</button>
+            <button type="button" class="x-filter__chip" data-cat="movies" aria-pressed="false">Movies &amp; classics</button>
+            <button type="button" class="x-filter__chip" data-cat="cartoons" aria-pressed="false">Cartoons</button>
+          </div>
+
+          <div class="x-groups" id="player-groups">
+            <div class="x-group" data-cat="anime">
+              <h3>Anime <span class="pill">12</span></h3>
+              <div class="x-group__list">
+                <button type="button" class="x-channel" data-list="UUzGf0DdUJVrsbcWL3e_tK1Q" aria-pressed="true">TMS Anime</button>
+                <button type="button" class="x-channel" data-list="UUejtUitnpnf8Be-v5NuDSLw" aria-pressed="false">Gundam Info</button>
+                <button type="button" class="x-channel" data-list="UUQYYekTKCb1y12sas08T6gQ" aria-pressed="false">Toei Animation</button>
+                <button type="button" class="x-channel" data-list="UUV1da9peoqEwqr45bpTJsbQ" aria-pressed="false">VIZ Media</button>
+                <button type="button" class="x-channel" data-list="UUywywdvoy9sUcuvS3rBMgFQ" aria-pressed="false">GONZO</button>
+                <button type="button" class="x-channel" data-list="UUZuVXrpKTUn_KEzRQgFgMWg" aria-pressed="false">Official Yu-Gi-Oh!</button>
+                <button type="button" class="x-channel" data-list="UU8wrbl5viYtQmRUgdFdf4ew" aria-pressed="false">Pokémon TV</button>
+                <button type="button" class="x-channel" data-list="UUsj_CYajUSQ2ca8bYCMan9g" aria-pressed="false">It's Anime (REMOW)</button>
+                <button type="button" class="x-channel" data-list="UUGbshtvS9t-8CW11W7TooQg" aria-pressed="false">Muse Asia</button>
+                <button type="button" class="x-channel" data-list="UU0wNSTMWIL3qaorLx0jie6A" aria-pressed="false">Ani-One Asia</button>
+                <button type="button" class="x-channel" data-list="UUktgoAFaL39_rYfiMZiD9jw" aria-pressed="false">BEYBLADE Official</button>
+                <button type="button" class="x-channel" data-list="UUWHgQAAsB6LyYQhIm-IeJ5w" aria-pressed="false">Chibi Maruko-chan</button>
+              </div>
+            </div>
+            <div class="x-group" data-cat="movies">
+              <h3>Movies &amp; classics <span class="pill">5</span></h3>
+              <div class="x-group__list">
+                <button type="button" class="x-channel" data-list="UU7lsDuzvWA85r2UFyd729oQ" aria-pressed="false">FilmRise</button>
+                <button type="button" class="x-channel" data-list="UUVFYikepF-avelvuIaQ_lHA" aria-pressed="false">Popcornflix</button>
+                <button type="button" class="x-channel" data-list="UUpHaAKu74UHvcYCi2g_PvBQ" aria-pressed="false">Shout! Studios</button>
+                <button type="button" class="x-channel" data-list="UUUpbgPbDccjoB9PxI-nI7oA" aria-pressed="false">Wu Tang Collection</button>
+                <button type="button" class="x-channel" data-list="UUijcd0GR0fkxCAZwkiuWqtQ" aria-pressed="false">Free Documentary</button>
+              </div>
+            </div>
+            <div class="x-group" data-cat="cartoons">
+              <h3>Cartoons <span class="pill">3</span></h3>
+              <div class="x-group__list">
+                <button type="button" class="x-channel" data-list="UUNEKMkg_DG8eAyR1BNWsSvw" aria-pressed="false">Oggy and the Cockroaches</button>
+                <button type="button" class="x-channel" data-list="UUI-lg_sDdzBtYKVpebqasIA" aria-pressed="false">Inspector Gadget</button>
+                <button type="button" class="x-channel" data-list="UUn9zTBZVl6lu72s-6fXttZg" aria-pressed="false">Code Lyoko (English)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="sources" data-nav="Other sites">
+          <div class="x-head-row">
+            <div class="head">
+              <p class="head__eyebrow">External links · each opens in a new tab</p>
+              <h2>Open on the source site: 10 more free, legal places to watch.</h2>
+              <p class="head__sub">These can't play here, so each link opens the site in a new tab. Filter by category or search by name.</p>
+            </div>
+            <img class="x-mascot" src="animeflix_mascot.png" alt="The AnimeflixTV fox-ninja mascot holding a TV remote" />
+          </div>
+
+          <div class="x-filter" id="source-filter" role="search">
+            <div class="x-filter__chips" role="group" aria-label="Category">
+              <button type="button" class="x-filter__chip" data-cat="all" aria-pressed="true">All</button>
+              <button type="button" class="x-filter__chip" data-cat="anime" aria-pressed="false">Anime</button>
+              <button type="button" class="x-filter__chip" data-cat="african" aria-pressed="false">African films</button>
+              <button type="button" class="x-filter__chip" data-cat="movies" aria-pressed="false">Movies &amp; classics</button>
+              <button type="button" class="x-filter__chip" data-cat="live" aria-pressed="false">Live TV</button>
+            </div>
+            <input class="x-filter__search" type="search" id="source-search" placeholder="Search sources" aria-label="Search sources by name or description" />
+            <p class="x-filter__count" id="source-count" aria-live="polite">Showing all 10 sources</p>
+          </div>
+
+          <div class="cards" id="source-list">
+            <div class="x-source" data-cat="anime">
+              <h3>RetroCrush</h3>
+              <p class="x-source__desc">Classic and retro anime, subbed and dubbed. Available worldwide.</p>
+              <p class="x-source__tags"><span class="pill">Anime</span><span class="pill">Free with ads</span><span class="pill">No account</span></p>
+              <div class="links"><a class="btn" href="https://www.retrocrush.tv/" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+            <div class="x-source" data-cat="anime">
+              <h3>Crunchyroll free titles</h3>
+              <p class="x-source__desc">A selection of free episodes, depending on region. No account needed for the free titles.</p>
+              <p class="x-source__tags"><span class="pill">Anime</span><span class="pill">Free with ads</span><span class="pill">No account</span></p>
+              <div class="links"><a class="btn" href="https://www.crunchyroll.com/" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+            <div class="x-source" data-cat="african">
+              <h3>iBAKATV</h3>
+              <p class="x-source__desc">Official YouTube. Full Nollywood films posted by the producer.</p>
+              <p class="x-source__tags"><span class="pill">African films</span><span class="pill">Free with ads</span><span class="pill">No account</span></p>
+              <div class="links"><a class="btn" href="https://www.youtube.com/@ibakatv" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+            <div class="x-source" data-cat="african">
+              <h3>cAfrica</h3>
+              <p class="x-source__desc">African movies, live TV, music and entertainment, on a free tier.</p>
+              <p class="x-source__tags"><span class="pill">African films</span><span class="pill">Free with ads</span><span class="pill">No account</span></p>
+              <div class="links"><a class="btn" href="https://cafrica.tv/" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+            <div class="x-source" data-cat="african">
+              <h3>Wano TV</h3>
+              <p class="x-source__desc">Free African films and series in the Wano app.</p>
+              <p class="x-source__tags"><span class="pill">African films</span><span class="pill">Free with ads</span><span class="pill">No account</span></p>
+              <div class="links"><a class="btn" href="https://wanoafrica.com/" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+            <div class="x-source" data-cat="movies">
+              <h3>Internet Archive Moving Image</h3>
+              <p class="x-source__desc">Public-domain films, cartoons and documentaries.</p>
+              <p class="x-source__tags"><span class="pill">Movies &amp; classics</span><span class="pill">No ads</span><span class="pill">No account</span></p>
+              <div class="links"><a class="btn" href="https://archive.org/details/movies" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+            <div class="x-source" data-cat="movies">
+              <h3>Plex Free Movies &amp; TV</h3>
+              <p class="x-source__desc">Free films and shows on the web; the catalogue varies by country.</p>
+              <p class="x-source__tags"><span class="pill">Movies &amp; classics</span><span class="pill">Free with ads</span><span class="pill">No account</span></p>
+              <div class="links"><a class="btn" href="https://watch.plex.tv/" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+            <div class="x-source" data-cat="movies">
+              <h3>Kanopy</h3>
+              <p class="x-source__desc">Indie films and documentaries. Needs a library or university card.</p>
+              <p class="x-source__tags"><span class="pill">Movies &amp; classics</span><span class="pill">No ads</span><span class="pill">Library card</span></p>
+              <div class="links"><a class="btn" href="https://www.kanopy.com/" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+            <div class="x-source" data-cat="live">
+              <h3>Plex Live TV</h3>
+              <p class="x-source__desc">Free live channels.</p>
+              <p class="x-source__tags"><span class="pill">Live TV</span><span class="pill">Free with ads</span><span class="pill">No account</span></p>
+              <div class="links"><a class="btn" href="https://watch.plex.tv/live-tv" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+            <div class="x-source" data-cat="live">
+              <h3>YouTube Live</h3>
+              <p class="x-source__desc">News and live channels from official broadcasters.</p>
+              <p class="x-source__tags"><span class="pill">Live TV</span><span class="pill">Free with ads</span><span class="pill">No account</span></p>
+              <div class="links"><a class="btn" href="https://www.youtube.com/live" target="_blank" rel="noopener">Watch</a></div>
+            </div>
+          </div>
+          <div class="x-empty" id="source-empty" hidden>
+            <img src="animeflix_mascot.png" alt="" loading="lazy" />
+            <p>Nothing here… try another search!</p>
+          </div>
+        </section>
+
+        <section class="section" id="notes" data-nav="Good to know">
+          <div class="head"><h2>Good to know before you press play.</h2></div>
+          <div class="cards">
+            <div>
+              <h3>Official only</h3>
+              <p>Every source is official or public domain. Uploads by strangers take money from the people who made the films.</p>
+            </div>
+            <div>
+              <h3>Region locks</h3>
+              <p>Some videos are region-locked by their owners, so what you can watch depends on your country.</p>
+            </div>
+            <div>
+              <h3>About ads</h3>
+              <p>"No ads" only applies to sources marked that way. The others are free because of ads.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="foot">
+        <div class="x-foot-brand">
+          <img src="animeflix_mascot.png" alt="" loading="lazy" />
+          <p><span class="x-wordmark">Animeflix<span>TV</span></span> for Sensei Jay. Free, legal, no sign-up.</p>
+        </div>
+        <nav aria-label="Back to sections" data-auto></nav>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"
+          ><span class="hark-mark"></span><span>built by hark</span></a
+        >
+      </footer>
+    </div>
+    <script src="hark.js"></script>
+    <script>
+      (function () {
+        var chips = document.querySelectorAll("#source-filter .x-filter__chip");
+        var search = document.getElementById("source-search");
+        var cards = document.querySelectorAll("#source-list .x-source");
+        var count = document.getElementById("source-count");
+        var empty = document.getElementById("source-empty");
+        var cat = "all";
+        function apply() {
+          var q = search.value.trim().toLowerCase();
+          var shown = 0;
+          cards.forEach(function (card) {
+            var text = (card.querySelector("h3").textContent + " " + card.querySelector(".x-source__desc").textContent).toLowerCase();
+            var ok = (cat === "all" || card.dataset.cat === cat) && (!q || text.indexOf(q) !== -1);
+            card.hidden = !ok;
+            card.style.display = ok ? "" : "none";
+            if (ok) shown++;
+          });
+          empty.hidden = shown !== 0;
+          count.textContent = cat === "all" && !q ? "Showing all " + cards.length + " sources" : "Showing " + shown + " of " + cards.length + " sources";
+        }
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            cat = chip.dataset.cat;
+            chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+            apply();
+          });
+        });
+        search.addEventListener("input", apply);
+      })();
+      (function () {
+        var frame = document.getElementById("player-frame");
+        var name = document.getElementById("player-name");
+        var link = document.getElementById("player-link");
+        var channels = document.querySelectorAll("#player-groups .x-channel");
+        var chips = document.querySelectorAll("#player-chips .x-filter__chip");
+        var groups = document.querySelectorAll("#player-groups .x-group");
+        var player = document.getElementById("player");
+        var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var pending = null;
+        function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+        player.addEventListener("animationend", function (e) { if (e.target === player) player.classList.remove("is-slashing"); });
+        channels.forEach(function (btn) {
+          btn.addEventListener("animationend", function () { btn.classList.remove("is-pulse"); });
+          btn.addEventListener("click", function () {
+            var id = btn.dataset.list;
+            function swap() {
+              pending = null;
+              frame.src = "https://www.youtube-nocookie.com/embed/videoseries?list=" + id;
+            }
+            if (pending) clearTimeout(pending);
+            if (calm.matches) {
+              swap();
+            } else {
+              restart(btn, "is-pulse");
+              restart(player, "is-slashing");
+              pending = setTimeout(swap, 350);
+            }
+            frame.title = "Now playing: " + btn.textContent;
+            name.textContent = btn.textContent;
+            link.href = "https://www.youtube.com/playlist?list=" + id;
+            channels.forEach(function (c) { c.setAttribute("aria-pressed", c === btn ? "true" : "false"); });
+            var top = frame.parentNode.getBoundingClientRect().top;
+            if (top < 0) frame.parentNode.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            var cat = chip.dataset.cat;
+            chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+            groups.forEach(function (g) { g.hidden = !(cat === "all" || g.dataset.cat === cat); });
+          });
+        });
+      })();
+      (function () {
+        var intro = document.getElementById("intro");
+        if (intro) setTimeout(function () { intro.remove(); }, 950);
+      })();
+    </script>
+  </body>
+</html>
